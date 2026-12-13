@@ -181,7 +181,9 @@ function AdminDashboard() {
     setError("");
     try {
       const imageUrl = imageFile ? await compressProjectImage(imageFile) : projectForm.imageUrl;
-      const saved = await apiRequest(editing ? `/admin/projects/${editing}` : "/admin/projects", {
+      const saved = await apiRequest(editing
+        ? `/admin/projects?id=${encodeURIComponent(editing)}`
+        : "/admin/projects", {
         method: editing ? "PATCH" : "POST",
         body: JSON.stringify({ ...projectForm, imageUrl, sortOrder: Number(projectForm.sortOrder) || 0 }),
       });
@@ -210,7 +212,7 @@ function AdminDashboard() {
     if (!window.confirm(`Delete “${project.title}” from your portfolio?`)) return;
     setError("");
     try {
-      await apiRequest(`/admin/projects/${project._id}`, { method: "DELETE" });
+      await apiRequest(`/admin/projects?id=${encodeURIComponent(project._id)}`, { method: "DELETE" });
       setProjects((current) => current.filter((item) => item._id !== project._id));
       setSummary((current) => current ? {
         ...current,
@@ -225,7 +227,7 @@ function AdminDashboard() {
 
   async function updateMessage(message, status) {
     try {
-      const saved = await apiRequest(`/admin/messages/${message._id}`, {
+      const saved = await apiRequest(`/admin/messages?id=${encodeURIComponent(message._id)}`, {
         method: "PATCH",
         body: JSON.stringify({ status }),
       });
@@ -242,7 +244,7 @@ function AdminDashboard() {
   async function deleteMessage(message) {
     if (!window.confirm(`Permanently delete the message from ${message.name}?`)) return;
     try {
-      await apiRequest(`/admin/messages/${message._id}`, { method: "DELETE" });
+      await apiRequest(`/admin/messages?id=${encodeURIComponent(message._id)}`, { method: "DELETE" });
       setMessages((current) => current.filter((item) => item._id !== message._id));
       setSummary((current) => current ? {
         ...current,

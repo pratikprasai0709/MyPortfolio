@@ -141,11 +141,23 @@ function clearSessionCookie(res) {
   });
 }
 
-// Vercel's catch-all function may pass either /api/projects or /projects.
-// Normalize both forms so the same Express app works on Vercel and locally.
+// Normalize Vercel and local paths, then support ID-based updates through
+// the static Vercel collection-function routes.
 app.use((req, res, next) => {
-  if (req.url === "/api") req.url = "/";
-  else if (req.url.startsWith("/api/")) req.url = req.url.slice(4);
+  const url = new URL(req.url, "http://localhost");
+  if (url.pathname === "/api") url.pathname = "/";
+  else if (url.pathname.startsWith("/api/")) url.pathname = url.pathname.slice(4);
+
+  if (["PATCH", "DELETE"].includes(req.method)
+    && ["/admin/projects", "/admin/messages"].includes(url.pathname)) {
+    const id = url.searchParams.get("id");
+    if (!id || !/^[a-f\d]{24}$/i.test(id)) {
+      return res.status(400).json({ error: "A valid item ID is required." });
+    }
+    url.pathname = `${url.pathname}/${id}`;
+  }
+
+  req.url = `${url.pathname}${url.search}`;
   next();
 });
 
