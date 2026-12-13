@@ -9,8 +9,14 @@ import Myprojects from "./components/myProjects/Myprojects";
 import "./components/myProjects/Myprojects.css";
 import Contact from "./components/contact/contact";
 import "./components/contact/contact.css";
+import AdminDashboard from "./components/admin/AdminDashboard";
+import "./components/admin/admin.css";
 
 function App() {
+  if (window.location.pathname.replace(/\/$/, "") === "/admin") {
+    return <AdminDashboard />;
+  }
+
   return (
     <div className="App">
       <Navbar />

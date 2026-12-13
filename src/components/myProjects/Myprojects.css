@@ -24,6 +24,10 @@
   background: #323131;
 }
 
+.project-card.no-preview {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .project-preview {
   display: flex;
   min-height: 250px;

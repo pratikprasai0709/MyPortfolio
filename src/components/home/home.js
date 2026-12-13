@@ -6,7 +6,7 @@ const Home = () => (
     <div className="section1">
       <div className="home-text">
         <h1 id="home-title">
-          Hey! My name is <span className="highlight">Pratik Prasai</span>
+          Hey! My name is <span className="highlight typewriter-name">Pratik Prasai</span>
         </h1>
         <p>
           I’m a creative developer interested in designing clear, user-friendly

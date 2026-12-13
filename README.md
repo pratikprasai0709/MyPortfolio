@@ -1,70 +1,36 @@
-# Getting Started with Create React App
+# Pratik Prasai Portfolio
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+The portfolio is a React app with a Node.js/Express API and MongoDB storage. The public site remains available at `/`; the private admin workspace is at `/admin`.
 
-## Available Scripts
+## Local setup
 
-In the project directory, you can run:
+1. Install Node.js 20 or newer, then install dependencies with `npm install`.
+2. Create a MongoDB database (MongoDB Atlas or a local MongoDB instance) and copy `.env.example` to `.env`. Fill in `MONGODB_URI` and `ADMIN_EMAIL`.
+3. Generate the password hash in an interactive terminal with `npm run admin:hash-password`, then copy the result to `ADMIN_PASSWORD_HASH` in `.env`.
+4. Generate a unique session key with `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"` and set it as `JWT_SECRET` in `.env`.
+5. Add the existing featured project to the database with `npm run seed:projects`.
+6. Start the React site and API together with `npm start`. Open `http://localhost:3000`; the admin page is at `http://localhost:3000/admin`.
 
-### `npm start`
+The API runs on port 5000 locally and Create React App proxies `/api` requests to it. Do not commit `.env` or place database credentials in React environment variables.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Vercel deployment
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+The API is exposed as a Vercel Node.js Function from `api/[...path].js`; the same Express app runs locally from `backend/local.js`. In the Vercel project settings, add `MONGODB_URI`, `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, and `JWT_SECRET` for Production and any Preview environments you use. Redeploy after adding or changing these variables. The database password, admin password hash, and session secret are server-only variables; do not prefix them with `REACT_APP_`.
 
-### `npm test`
+Create a MongoDB database user with access limited to this portfolio database. Configure the database network rules so Vercel Functions can reach the cluster, then run `npm run seed:projects` once using the production `MONGODB_URI` to place the current featured project in the database before the first deployment with a working database connection. The hard-coded featured project remains as a fallback while the API is unavailable; a configured but empty database returns an empty projects list.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Admin workspace
 
-### `npm run build`
+After setting the environment variables and redeploying, sign in at `/admin`. The dashboard can add, edit, publish, unpublish, and remove projects; review, mark, archive, and delete contact messages; and show project and inbox counts. Project images can be uploaded as JPEG, PNG, or WebP files (they are resized and stored with the project in MongoDB), or supplied as HTTPS links or paths to files in `public/`. Uploads accept source files up to 20 MB and compress them to under 900 KB before saving.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+The public contact form stores messages in MongoDB and can email a notification through Resend. Set `RESEND_API_KEY` and a `CONTACT_FROM_EMAIL` address verified with Resend; `CONTACT_TO_EMAIL` is optional and defaults to `ADMIN_EMAIL`. Add these variables to both local `.env` and Vercel, then redeploy. A mail-provider error does not discard the database message. Login and contact submission are rate limited, sessions use an HTTP-only, same-site cookie, and there is no public admin registration endpoint.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## API routes
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+- `GET /api/health` — API and database status
+- `GET /api/projects` — published projects for the public site
+- `POST /api/contact` — save a contact message
+- `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/logout` — admin session
+- `/api/admin/summary`, `/api/admin/projects`, `/api/admin/messages` — authenticated admin data and CRUD routes
 
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Run `npm run build` to build the public React site and `npm test -- --watchAll=false` to run the frontend tests.

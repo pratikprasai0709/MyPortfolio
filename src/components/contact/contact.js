@@ -1,5 +1,4 @@
 import React, { useRef, useState } from "react";
-import emailjs from "@emailjs/browser";
 
 function Contact() {
   const form = useRef(null);
@@ -12,18 +11,24 @@ function Contact() {
     setStatus({ type: "", message: "" });
 
     try {
-      await emailjs.sendForm(
-        "service_3bkshl8",
-        "template_25rzug8",
-        form.current,
-        "HDmy8B1F3YwxGJcjR"
-      );
+      const values = Object.fromEntries(new FormData(form.current).entries());
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: values.user_name,
+          email: values.user_email,
+          message: values.message,
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Your message could not be sent.");
       form.current.reset();
-      setStatus({ type: "success", message: "Thanks! Your message has been sent." });
-    } catch {
+      setStatus({ type: "success", message: "Thanks! Your message has been received." });
+    } catch (error) {
       setStatus({
         type: "error",
-        message: "Your message could not be sent. Please try again in a moment.",
+        message: error.message || "Your message could not be sent. Please try again in a moment.",
       });
     } finally {
       setSending(false);
